@@ -1,0 +1,1176 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sentinel Forum</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background-color: #0a0a0a;
+            color: #b0b0b0;
+            font-family: 'Courier New', monospace;
+            line-height: 1.6;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        header {
+            background-color: #151515;
+            border-bottom: 1px solid #2a2a2a;
+            padding: 20px 0;
+            margin-bottom: 30px;
+        }
+
+        .header-content {
+            display: flex;
+            align-items: center;
+            gap: 30px;
+        }
+
+        .ascii-art {
+            color: #ff0000;
+            font-size: 8px;
+            line-height: 1;
+            white-space: pre;
+            font-family: monospace;
+        }
+
+        .header-text {
+            flex: 1;
+        }
+
+        header h1 {
+            color: #ffffff;
+            font-size: 28px;
+            font-weight: normal;
+            letter-spacing: 4px;
+        }
+
+        .subtitle {
+            color: #606060;
+            font-size: 11px;
+            margin-top: 5px;
+            letter-spacing: 2px;
+        }
+
+        nav {
+            margin-top: 15px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .nav-links a {
+            color: #707070;
+            text-decoration: none;
+            margin-right: 20px;
+            font-size: 13px;
+            transition: color 0.3s;
+        }
+
+        .nav-links a:hover {
+            color: #ffffff;
+        }
+
+        .user-info {
+            color: #808080;
+            font-size: 12px;
+        }
+
+        .user-info span {
+            color: #ffffff;
+        }
+
+        .login-btn, .logout-btn {
+            background-color: #1a1a1a;
+            color: #909090;
+            border: 1px solid #2a2a2a;
+            padding: 6px 15px;
+            font-family: 'Courier New', monospace;
+            font-size: 11px;
+            cursor: pointer;
+            transition: all 0.3s;
+            margin-left: 10px;
+        }
+
+        .login-btn:hover, .logout-btn:hover {
+            background-color: #252525;
+            color: #ffffff;
+            border-color: #404040;
+        }
+
+        .board-section {
+            background-color: #111111;
+            border: 1px solid #1a1a1a;
+            margin-bottom: 20px;
+            padding: 15px;
+        }
+
+        .board-header {
+            color: #808080;
+            font-size: 11px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-bottom: 15px;
+            border-bottom: 1px solid #1a1a1a;
+            padding-bottom: 10px;
+            display: flex;
+            justify-content: space-between;
+        }
+
+        .thread {
+            background-color: #0f0f0f;
+            border-left: 2px solid #1a1a1a;
+            padding: 12px 15px;
+            margin-bottom: 8px;
+            transition: all 0.2s;
+            cursor: pointer;
+        }
+
+        .thread:hover {
+            background-color: #151515;
+            border-left-color: #404040;
+        }
+
+        .thread-title {
+            color: #d0d0d0;
+            font-size: 14px;
+            margin-bottom: 5px;
+        }
+
+        .thread-meta {
+            color: #505050;
+            font-size: 11px;
+        }
+
+        .thread-meta span {
+            margin-right: 15px;
+        }
+
+        .user {
+            color: #707070;
+        }
+
+        .stats {
+            display: flex;
+            justify-content: space-between;
+            background-color: #0d0d0d;
+            border: 1px solid #1a1a1a;
+            padding: 15px;
+            margin-top: 30px;
+        }
+
+        .stat-item {
+            text-align: center;
+        }
+
+        .stat-number {
+            color: #ffffff;
+            font-size: 20px;
+            display: block;
+            margin-bottom: 5px;
+        }
+
+        .stat-label {
+            color: #606060;
+            font-size: 11px;
+            text-transform: uppercase;
+        }
+
+        .new-thread-btn {
+            background-color: #1a1a1a;
+            color: #909090;
+            border: 1px solid #2a2a2a;
+            padding: 10px 20px;
+            font-family: 'Courier New', monospace;
+            font-size: 12px;
+            cursor: pointer;
+            transition: all 0.3s;
+            margin-bottom: 20px;
+        }
+
+        .new-thread-btn:hover {
+            background-color: #252525;
+            color: #ffffff;
+            border-color: #404040;
+        }
+
+        .new-thread-btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        footer {
+            text-align: center;
+            padding: 30px 0;
+            color: #404040;
+            font-size: 11px;
+            border-top: 1px solid #1a1a1a;
+            margin-top: 50px;
+        }
+
+        .pinned {
+            border-left-color: #404040;
+        }
+
+        .pinned .thread-title::before {
+            content: "📌 ";
+            margin-right: 5px;
+        }
+
+        /* Modal styles */
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 1000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0,0,0,0.8);
+            animation: fadeIn 0.3s;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        .modal-content {
+            background-color: #111111;
+            margin: 5% auto;
+            padding: 30px;
+            border: 1px solid #2a2a2a;
+            width: 80%;
+            max-width: 600px;
+            animation: slideDown 0.3s;
+        }
+
+        @keyframes slideDown {
+            from { transform: translateY(-50px); opacity: 0; }
+            to { transform: translateY(0); opacity: 1; }
+        }
+
+        .close {
+            color: #606060;
+            float: right;
+            font-size: 28px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: color 0.3s;
+        }
+
+        .close:hover {
+            color: #ffffff;
+        }
+
+        .modal h2 {
+            color: #ffffff;
+            margin-bottom: 20px;
+            font-size: 18px;
+            letter-spacing: 2px;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-group label {
+            display: block;
+            color: #808080;
+            margin-bottom: 8px;
+            font-size: 12px;
+        }
+
+        .form-group input,
+        .form-group textarea,
+        .form-group select {
+            width: 100%;
+            background-color: #0a0a0a;
+            border: 1px solid #2a2a2a;
+            color: #b0b0b0;
+            padding: 10px;
+            font-family: 'Courier New', monospace;
+            font-size: 13px;
+        }
+
+        .form-group textarea {
+            min-height: 150px;
+            resize: vertical;
+        }
+
+        .form-group input:focus,
+        .form-group textarea:focus,
+        .form-group select:focus {
+            outline: none;
+            border-color: #404040;
+        }
+
+        .submit-btn {
+            background-color: #1a1a1a;
+            color: #909090;
+            border: 1px solid #2a2a2a;
+            padding: 12px 30px;
+            font-family: 'Courier New', monospace;
+            font-size: 12px;
+            cursor: pointer;
+            transition: all 0.3s;
+            margin-right: 10px;
+        }
+
+        .submit-btn:hover {
+            background-color: #252525;
+            color: #ffffff;
+            border-color: #404040;
+        }
+
+        .cancel-btn {
+            background-color: transparent;
+            color: #606060;
+            border: 1px solid #2a2a2a;
+            padding: 12px 30px;
+            font-family: 'Courier New', monospace;
+            font-size: 12px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .cancel-btn:hover {
+            color: #ffffff;
+            border-color: #404040;
+        }
+
+        /* Thread view */
+        .thread-view {
+            display: none;
+        }
+
+        .thread-view-header {
+            background-color: #111111;
+            border: 1px solid #1a1a1a;
+            padding: 20px;
+            margin-bottom: 20px;
+        }
+
+        .thread-view-title {
+            color: #ffffff;
+            font-size: 20px;
+            margin-bottom: 10px;
+        }
+
+        .post {
+            background-color: #111111;
+            border: 1px solid #1a1a1a;
+            padding: 20px;
+            margin-bottom: 15px;
+            display: flex;
+            gap: 20px;
+        }
+
+        .post-author {
+            min-width: 150px;
+        }
+
+        .post-author-name {
+            color: #ffffff;
+            font-size: 14px;
+            margin-bottom: 5px;
+        }
+
+        .post-author-info {
+            color: #505050;
+            font-size: 11px;
+        }
+
+        .post-content {
+            flex: 1;
+        }
+
+        .post-meta {
+            color: #505050;
+            font-size: 11px;
+            margin-bottom: 15px;
+        }
+
+        .post-text {
+            color: #b0b0b0;
+            font-size: 13px;
+            line-height: 1.8;
+        }
+
+        .back-btn {
+            background-color: #1a1a1a;
+            color: #909090;
+            border: 1px solid #2a2a2a;
+            padding: 8px 15px;
+            font-family: 'Courier New', monospace;
+            font-size: 11px;
+            cursor: pointer;
+            transition: all 0.3s;
+            margin-bottom: 20px;
+        }
+
+        .back-btn:hover {
+            background-color: #252525;
+            color: #ffffff;
+            border-color: #404040;
+        }
+
+        .search-box {
+            background-color: #0a0a0a;
+            border: 1px solid #2a2a2a;
+            color: #b0b0b0;
+            padding: 8px 15px;
+            font-family: 'Courier New', monospace;
+            font-size: 12px;
+            width: 250px;
+        }
+
+        .search-box:focus {
+            outline: none;
+            border-color: #404040;
+        }
+
+        .hidden {
+            display: none;
+        }
+
+        .login-register-switch {
+            text-align: center;
+            margin-top: 15px;
+            color: #606060;
+            font-size: 12px;
+        }
+
+        .login-register-switch a {
+            color: #909090;
+            cursor: pointer;
+            text-decoration: underline;
+        }
+
+        .login-register-switch a:hover {
+            color: #ffffff;
+        }
+
+        .error-message {
+            background-color: #1a0000;
+            border: 1px solid #3a0000;
+            color: #ff6666;
+            padding: 10px;
+            margin-bottom: 15px;
+            font-size: 12px;
+        }
+
+        .success-message {
+            background-color: #001a00;
+            border: 1px solid #003a00;
+            color: #66ff66;
+            padding: 10px;
+            margin-bottom: 15px;
+            font-size: 12px;
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <div class="container">
+            <div class="header-content">
+                <div class="ascii-art">    /\
+   /  \
+  / /\ \
+ / ____ \
+/_/    \_\
+   |  |
+  /|  |\
+ /_|  |_\</div>
+                <div class="header-text">
+                    <h1>SENTINEL</h1>
+                    <div class="subtitle">secure community forum</div>
+                </div>
+            </div>
+            <nav>
+                <div class="nav-links">
+                    <a href="#" onclick="showHome(); return false;">home</a>
+                    <a href="#" onclick="alert('Recent posts feature'); return false;">recent</a>
+                    <a href="#" onclick="performSearch(); return false;">search</a>
+                    <a href="#" onclick="alert('Forum Rules:\n\n1. Be respectful\n2. No spam\n3. Stay on topic\n4. No illegal content'); return false;">rules</a>
+                </div>
+                <div class="user-info">
+                    <span id="userStatus">
+                        <button class="login-btn" onclick="openLoginModal()">login</button>
+                    </span>
+                </div>
+            </nav>
+        </div>
+    </header>
+
+    <div class="container">
+        <!-- Main Forum View -->
+        <div id="forum-view">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+                <button class="new-thread-btn" id="newThreadBtn" onclick="checkLoginAndCreateThread()" disabled>+ new thread (login required)</button>
+                <input type="text" class="search-box" id="searchInput" placeholder="search threads..." onkeypress="if(event.key==='Enter') performSearch()">
+            </div>
+
+            <div id="threadsContainer">
+                <div class="board-section">
+                    <div class="board-header">
+                        <span>General Discussion</span>
+                        <span>threads: <span id="generalCount">0</span></span>
+                    </div>
+                    <div id="generalThreads"></div>
+                </div>
+
+                <div class="board-section">
+                    <div class="board-header">
+                        <span>Technology</span>
+                        <span>threads: <span id="techCount">0</span></span>
+                    </div>
+                    <div id="techThreads"></div>
+                </div>
+
+                <div class="board-section">
+                    <div class="board-header">
+                        <span>Off-Topic</span>
+                        <span>threads: <span id="offTopicCount">0</span></span>
+                    </div>
+                    <div id="offTopicThreads"></div>
+                </div>
+            </div>
+
+            <div class="stats">
+                <div class="stat-item">
+                    <span class="stat-number" id="totalThreads">0</span>
+                    <span class="stat-label">threads</span>
+                </div>
+                <div class="stat-item">
+                    <span class="stat-number" id="totalPosts">0</span>
+                    <span class="stat-label">posts</span>
+                </div>
+                <div class="stat-item">
+                    <span class="stat-number" id="totalUsers">0</span>
+                    <span class="stat-label">users</span>
+                </div>
+                <div class="stat-item">
+                    <span class="stat-number" id="onlineUsers">0</span>
+                    <span class="stat-label">online</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Thread View -->
+        <div id="thread-view" class="thread-view">
+            <button class="back-btn" onclick="showHome()">← back to forum</button>
+            
+            <div class="thread-view-header">
+                <div class="thread-view-title" id="threadViewTitle"></div>
+                <div class="thread-meta" id="threadViewMeta"></div>
+            </div>
+
+            <div id="postsContainer"></div>
+
+            <button class="new-thread-btn" id="replyBtn" onclick="checkLoginAndReply()" disabled>+ reply to thread (login required)</button>
+        </div>
+    </div>
+
+    <footer>
+        <div class="container">
+            powered by sentinel forum v1.0 | all times are utc
+        </div>
+    </footer>
+
+    <!-- Login Modal -->
+    <div id="loginModal" class="modal">
+        <div class="modal-content">
+            <span class="close" onclick="closeLoginModal()">&times;</span>
+            <h2 id="loginModalTitle">Login to Sentinel</h2>
+            <div id="loginError" class="error-message" style="display: none;"></div>
+            <div id="loginSuccess" class="success-message" style="display: none;"></div>
+            
+            <!-- Login Form -->
+            <form id="loginForm" onsubmit="handleLogin(event)">
+                <div class="form-group">
+                    <label>Username</label>
+                    <input type="text" id="loginUsername" required placeholder="Enter username...">
+                </div>
+                <div class="form-group">
+                    <label>Password</label>
+                    <input type="password" id="loginPassword" required placeholder="Enter password...">
+                </div>
+                <button type="submit" class="submit-btn">login</button>
+                <button type="button" class="cancel-btn" onclick="closeLoginModal()">cancel</button>
+                <div class="login-register-switch">
+                    Don't have an account? <a onclick="switchToRegister()">Register here</a>
+                </div>
+            </form>
+
+            <!-- Register Form -->
+            <form id="registerForm" onsubmit="handleRegister(event)" style="display: none;">
+                <div class="form-group">
+                    <label>Username</label>
+                    <input type="text" id="registerUsername" required placeholder="Choose username...">
+                </div>
+                <div class="form-group">
+                    <label>Password</label>
+                    <input type="password" id="registerPassword" required placeholder="Choose password...">
+                </div>
+                <div class="form-group">
+                    <label>Confirm Password</label>
+                    <input type="password" id="registerPasswordConfirm" required placeholder="Confirm password...">
+                </div>
+                <button type="submit" class="submit-btn">register</button>
+                <button type="button" class="cancel-btn" onclick="closeLoginModal()">cancel</button>
+                <div class="login-register-switch">
+                    Already have an account? <a onclick="switchToLogin()">Login here</a>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- New Thread Modal -->
+    <div id="newThreadModal" class="modal">
+        <div class="modal-content">
+            <span class="close" onclick="closeNewThreadModal()">&times;</span>
+            <h2>Create New Thread</h2>
+            <form onsubmit="createThread(event)">
+                <div class="form-group">
+                    <label>Category</label>
+                    <select id="threadCategory" required>
+                        <option value="general">General Discussion</option>
+                        <option value="tech">Technology</option>
+                        <option value="offtopic">Off-Topic</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>Thread Title</label>
+                    <input type="text" id="threadTitle" required placeholder="Enter thread title...">
+                </div>
+                <div class="form-group">
+                    <label>Content</label>
+                    <textarea id="threadContent" required placeholder="Write your message..."></textarea>
+                </div>
+                <button type="submit" class="submit-btn">create thread</button>
+                <button type="button" class="cancel-btn" onclick="closeNewThreadModal()">cancel</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Reply Modal -->
+    <div id="replyModal" class="modal">
+        <div class="modal-content">
+            <span class="close" onclick="closeReplyModal()">&times;</span>
+            <h2>Reply to Thread</h2>
+            <form onsubmit="createReply(event)">
+                <div class="form-group">
+                    <label>Your Reply</label>
+                    <textarea id="replyContent" required placeholder="Write your reply..."></textarea>
+                </div>
+                <button type="submit" class="submit-btn">post reply</button>
+                <button type="button" class="cancel-btn" onclick="closeReplyModal()">cancel</button>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        // User management
+        let users = [
+            { username: 'admin', password: 'admin123' }
+        ];
+        let currentUser = null;
+
+        // Data storage
+        let threads = [];
+        let currentThreadId = null;
+        let threadIdCounter = 0;
+
+        // Check if user is logged in
+        function checkLogin() {
+            const savedUser = localStorage.getItem('sentinelUser');
+            if (savedUser) {
+                currentUser = JSON.parse(savedUser);
+                updateUIForLoggedInUser();
+            }
+        }
+
+        // Update UI for logged in user
+        function updateUIForLoggedInUser() {
+            if (currentUser) {
+                document.getElementById('userStatus').innerHTML = `
+                    logged in as <span>${currentUser.username}</span>
+                    <button class="logout-btn" onclick="handleLogout()">logout</button>
+                `;
+                document.getElementById('newThreadBtn').disabled = false;
+                document.getElementById('newThreadBtn').textContent = '+ new thread';
+                document.getElementById('replyBtn').disabled = false;
+                document.getElementById('replyBtn').textContent = '+ reply to thread';
+            } else {
+                document.getElementById('userStatus').innerHTML = `
+                    <button class="login-btn" onclick="openLoginModal()">login</button>
+                `;
+                document.getElementById('newThreadBtn').disabled = true;
+                document.getElementById('newThreadBtn').textContent = '+ new thread (login required)';
+                document.getElementById('replyBtn').disabled = true;
+                document.getElementById('replyBtn').textContent = '+ reply to thread (login required)';
+            }
+            updateStats();
+        }
+
+        // Login modal functions
+        function openLoginModal() {
+            document.getElementById('loginModal').style.display = 'block';
+            switchToLogin();
+        }
+
+        function closeLoginModal() {
+            document.getElementById('loginModal').style.display = 'none';
+            document.getElementById('loginError').style.display = 'none';
+            document.getElementById('loginSuccess').style.display = 'none';
+            document.getElementById('loginForm').reset();
+            document.getElementById('registerForm').reset();
+        }
+
+        function switchToLogin() {
+            document.getElementById('loginModalTitle').textContent = 'Login to Sentinel';
+            document.getElementById('loginForm').style.display = 'block';
+            document.getElementById('registerForm').style.display = 'none';
+            document.getElementById('loginError').style.display = 'none';
+            document.getElementById('loginSuccess').style.display = 'none';
+        }
+
+        function switchToRegister() {
+            document.getElementById('loginModalTitle').textContent = 'Register on Sentinel';
+            document.getElementById('loginForm').style.display = 'none';
+            document.getElementById('registerForm').style.display = 'block';
+            document.getElementById('loginError').style.display = 'none';
+            document.getElementById('loginSuccess').style.display = 'none';
+        }
+
+        function showError(message) {
+            const errorDiv = document.getElementById('loginError');
+            errorDiv.textContent = message;
+            errorDiv.style.display = 'block';
+            document.getElementById('loginSuccess').style.display = 'none';
+        }
+
+        function showSuccess(message) {
+            const successDiv = document.getElementById('loginSuccess');
+            successDiv.textContent = message;
+            successDiv.style.display = 'block';
+            document.getElementById('loginError').style.display = 'none';
+        }
+
+        // Handle login
+        function handleLogin(event) {
+            event.preventDefault();
+            
+            const username = document.getElementById('loginUsername').value;
+            const password = document.getElementById('loginPassword').value;
+            
+            const user = users.find(u => u.username === username && u.password === password);
+            
+            if (user) {
+                currentUser = { username: user.username };
+                localStorage.setItem('sentinelUser', JSON.stringify(currentUser));
+                updateUIForLoggedInUser();
+                showSuccess('Login successful!');
+                setTimeout(() => {
+                    closeLoginModal();
+                }, 1000);
+            } else {
+                showError('Invalid username or password');
+            }
+        }
+
+        // Handle register
+        function handleRegister(event) {
+            event.preventDefault();
+            
+            const username = document.getElementById('registerUsername').value;
+            const password = document.getElementById('registerPassword').value;
+            const passwordConfirm = document.getElementById('registerPasswordConfirm').value;
+            
+            if (password !== passwordConfirm) {
+                showError('Passwords do not match');
+                return;
+            }
+            
+            if (users.find(u => u.username === username)) {
+                showError('Username already exists');
+                return;
+            }
+            
+            if (username.length < 3) {
+                showError('Username must be at least 3 characters');
+                return;
+            }
+            
+            if (password.length < 6) {
+                showError('Password must be at least 6 characters');
+                return;
+            }
+            
+            users.push({ username, password });
+            showSuccess('Registration successful! You can now login.');
+            
+            setTimeout(() => {
+                switchToLogin();
+                document.getElementById('loginUsername').value = username;
+            }, 1500);
+        }
+
+        // Handle logout
+        function handleLogout() {
+            currentUser = null;
+            localStorage.removeItem('sentinelUser');
+            updateUIForLoggedInUser();
+            alert('You have been logged out');
+        }
+
+        // Check login before creating thread
+        function checkLoginAndCreateThread() {
+            if (!currentUser) {
+                openLoginModal();
+            } else {
+                openNewThreadModal();
+            }
+        }
+
+        // Check login before replying
+        function checkLoginAndReply() {
+            if (!currentUser) {
+                openLoginModal();
+            } else {
+                openReplyModal();
+            }
+        }
+
+        // Initialize with some example threads
+        function initializeThreads() {
+            threads = [
+                {
+                    id: threadIdCounter++,
+                    category: 'general',
+                    title: 'Welcome to Sentinel Forum',
+                    author: 'admin',
+                    content: 'Welcome to our community! Please read the rules and enjoy your stay.',
+                    timestamp: new Date(Date.now() - 7200000),
+                    replies: 15,
+                    views: 234,
+                    pinned: true,
+                    posts: [
+                        {
+                            author: 'admin',
+                            content: 'Welcome to our community! Please read the rules and enjoy your stay.',
+                            timestamp: new Date(Date.now() - 7200000)
+                        }
+                    ]
+                },
+                {
+                    id: threadIdCounter++,
+                    category: 'tech',
+                    title: 'Best coding practices for 2026',
+                    author: 'admin',
+                    content: 'What are your thoughts on the latest coding standards?',
+                    timestamp: new Date(Date.now() - 3600000),
+                    replies: 8,
+                    views: 156,
+                    pinned: false,
+                    posts: [
+                        {
+                            author: 'admin',
+                            content: 'What are your thoughts on the latest coding standards?',
+                            timestamp: new Date(Date.now() - 3600000)
+                        }
+                    ]
+                },
+                {
+                    id: threadIdCounter++,
+                    category: 'offtopic',
+                    title: 'What are you working on today?',
+                    author: 'admin',
+                    content: 'Share your current projects!',
+                    timestamp: new Date(Date.now() - 1800000),
+                    replies: 23,
+                    views: 445,
+                    pinned: false,
+                    posts: [
+                        {
+                            author: 'admin',
+                            content: 'Share your current projects!',
+                            timestamp: new Date(Date.now() - 1800000)
+                        }
+                    ]
+                }
+            ];
+            renderThreads();
+            updateStats();
+        }
+
+        // Render threads
+        function renderThreads(searchTerm = '') {
+            const generalThreads = document.getElementById('generalThreads');
+            const techThreads = document.getElementById('techThreads');
+            const offTopicThreads = document.getElementById('offTopicThreads');
+
+            generalThreads.innerHTML = '';
+            techThreads.innerHTML = '';
+            offTopicThreads.innerHTML = '';
+
+            let generalCount = 0;
+            let techCount = 0;
+            let offTopicCount = 0;
+
+            const filteredThreads = searchTerm 
+                ? threads.filter(t => t.title.toLowerCase().includes(searchTerm.toLowerCase()))
+                : threads;
+
+            filteredThreads.forEach(thread => {
+                const threadEl = createThreadElement(thread);
+                
+                if (thread.category === 'general') {
+                    generalThreads.appendChild(threadEl);
+                    generalCount++;
+                } else if (thread.category === 'tech') {
+                    techThreads.appendChild(threadEl);
+                    techCount++;
+                } else if (thread.category === 'offtopic') {
+                    offTopicThreads.appendChild(threadEl);
+                    offTopicCount++;
+                }
+            });
+
+            document.getElementById('generalCount').textContent = generalCount;
+            document.getElementById('techCount').textContent = techCount;
+            document.getElementById('offTopicCount').textContent = offTopicCount;
+        }
+
+        // Create thread element
+        function createThreadElement(thread) {
+            const div = document.createElement('div');
+            div.className = 'thread' + (thread.pinned ? ' pinned' : '');
+            div.onclick = () => openThread(thread.id);
+            
+            const timeAgo = getTimeAgo(thread.timestamp);
+            
+            div.innerHTML = `
+                <div class="thread-title">${thread.title}</div>
+                <div class="thread-meta">
+                    <span class="user">by ${thread.author}</span>
+                    <span>replies: ${thread.replies}</span>
+                    <span>views: ${thread.views}</span>
+                    <span>${timeAgo}</span>
+                </div>
+            `;
+            
+            return div;
+        }
+
+        // Get time ago
+        function getTimeAgo(date) {
+            const seconds = Math.floor((new Date() - date) / 1000);
+            
+            if (seconds < 60) return `${seconds}s ago`;
+            if (seconds < 3600) return `${Math.floor(seconds / 60)}m ago`;
+            if (seconds < 86400) return `${Math.floor(seconds / 3600)}h ago`;
+            return `${Math.floor(seconds / 86400)}d ago`;
+        }
+
+        // Open thread
+        function openThread(threadId) {
+            currentThreadId = threadId;
+            const thread = threads.find(t => t.id === threadId);
+            
+            if (!thread) return;
+            
+            thread.views++;
+            
+            document.getElementById('forum-view').style.display = 'none';
+            document.getElementById('thread-view').style.display = 'block';
+            
+            document.getElementById('threadViewTitle').textContent = thread.title;
+            document.getElementById('threadViewMeta').innerHTML = `
+                <span class="user">by ${thread.author}</span>
+                <span>replies: ${thread.replies}</span>
+                <span>views: ${thread.views}</span>
+                <span>${getTimeAgo(thread.timestamp)}</span>
+            `;
+            
+            renderPosts(thread);
+        }
+
+        // Render posts
+        function renderPosts(thread) {
+            const container = document.getElementById('postsContainer');
+            container.innerHTML = '';
+            
+            thread.posts.forEach((post, index) => {
+                const postEl = document.createElement('div');
+                postEl.className = 'post';
+                postEl.innerHTML = `
+                    <div class="post-author">
+                        <div class="post-author-name">${post.author}</div>
+                        <div class="post-author-info">posts: ${Math.floor(Math.random() * 500) + 10}</div>
+                        <div class="post-author-info">joined: 2024</div>
+                    </div>
+                    <div class="post-content">
+                        <div class="post-meta">${getTimeAgo(post.timestamp)}</div>
+                        <div class="post-text">${post.content}</div>
+                    </div>
+                `;
+                container.appendChild(postEl);
+            });
+        }
+
+        // Show home
+        function showHome() {
+            document.getElementById('forum-view').style.display = 'block';
+            document.getElementById('thread-view').style.display = 'none';
+            currentThreadId = null;
+            renderThreads();
+            updateStats();
+        }
+
+        // Modal functions
+        function openNewThreadModal() {
+            document.getElementById('newThreadModal').style.display = 'block';
+        }
+
+        function closeNewThreadModal() {
+            document.getElementById('newThreadModal').style.display = 'none';
+            document.getElementById('threadTitle').value = '';
+            document.getElementById('threadContent').value = '';
+        }
+
+        function openReplyModal() {
+            document.getElementById('replyModal').style.display = 'block';
+        }
+
+        function closeReplyModal() {
+            document.getElementById('replyModal').style.display = 'none';
+            document.getElementById('replyContent').value = '';
+        }
+
+        // Create thread
+        function createThread(event) {
+            event.preventDefault();
+            
+            if (!currentUser) {
+                alert('You must be logged in to create threads');
+                return;
+            }
+            
+            const category = document.getElementById('threadCategory').value;
+            const title = document.getElementById('threadTitle').value;
+            const content = document.getElementById('threadContent').value;
+            
+            const newThread = {
+                id: threadIdCounter++,
+                category: category,
+                title: title,
+                author: currentUser.username,
+                content: content,
+                timestamp: new Date(),
+                replies: 0,
+                views: 0,
+                pinned: false,
+                posts: [
+                    {
+                        author: currentUser.username,
+                        content: content,
+                        timestamp: new Date()
+                    }
+                ]
+            };
+            
+            threads.unshift(newThread);
+            renderThreads();
+            updateStats();
+            closeNewThreadModal();
+            
+            alert('Thread created successfully!');
+        }
+
+        // Create reply
+        function createReply(event) {
+            event.preventDefault();
+            
+            if (!currentUser) {
+                alert('You must be logged in to reply');
+                return;
+            }
+            
+            const content = document.getElementById('replyContent').value;
+            const thread = threads.find(t => t.id === currentThreadId);
+            
+            if (!thread) return;
+            
+            const newPost = {
+                author: currentUser.username,
+                content: content,
+                timestamp: new Date()
+            };
+            
+            thread.posts.push(newPost);
+            thread.replies++;
+            
+            renderPosts(thread);
+            closeReplyModal();
+            updateStats();
+            
+            alert('Reply posted successfully!');
+        }
+
+        // Search
+        function performSearch() {
+            const searchTerm = document.getElementById('searchInput').value;
+            if (searchTerm.trim()) {
+                renderThreads(searchTerm);
+            } else {
+                renderThreads();
+            }
+        }
+
+        // Update stats
+        function updateStats() {
+            const totalThreads = threads.length;
+            const totalPosts = threads.reduce((sum, thread) => sum + thread.posts.length, 0);
+            
+            document.getElementById('totalThreads').textContent = totalThreads;
+            document.getElementById('totalPosts').textContent = totalPosts;
+            document.getElementById('totalUsers').textContent = users.length;
+            document.getElementById('onlineUsers').textContent = currentUser ? 1 : 0;
+        }
+
+        // Close modals on outside click
+        window.onclick = function(event) {
+            const newThreadModal = document.getElementById('newThreadModal');
+            const replyModal = document.getElementById('replyModal');
+            const loginModal = document.getElementById('loginModal');
+            
+            if (event.target == newThreadModal) {
+                closeNewThreadModal();
+            }
+            if (event.target == replyModal) {
+                closeReplyModal();
+            }
+            if (event.target == loginModal) {
+                closeLoginModal();
+            }
+        }
+
+        // Initialize on load
+        checkLogin();
+        initializeThreads();
+    </script>
+</body>
+</html>
